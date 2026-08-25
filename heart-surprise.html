@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Heart Surprise</title>
+  <style>
+    *{box-sizing:border-box}html,body{margin:0;min-height:100%;overflow:hidden}
+    body{background:#030706;color:#fff;font-family:Arial,sans-serif}
+    main{position:relative;display:grid;place-items:center;min-height:100vh;min-height:100svh;padding:20px;isolation:isolate}
+    main::after{content:"";position:absolute;inset:0;z-index:-1;opacity:.12;background:repeating-linear-gradient(to bottom,transparent 0,transparent 3px,rgba(255,255,255,.12) 4px);pointer-events:none}
+    .green-bg{background:radial-gradient(circle,rgba(40,255,114,.1),transparent 40%),#030706}
+    .heart-bg{background:radial-gradient(circle at 50% 38%,rgba(255,63,102,.23),transparent 28%),linear-gradient(145deg,#190812,#080309 52%,#200814)}
+    .hidden{display:none!important}
+
+    .terminal{width:min(680px,100%);border:1px solid rgba(77,255,139,.42);border-radius:12px;background:rgba(2,12,8,.92);box-shadow:0 0 80px rgba(34,255,113,.12);overflow:hidden;animation:appear .5s ease}
+    .topbar{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid rgba(77,255,139,.22);color:rgba(191,255,213,.68);font:700 11px monospace;letter-spacing:.14em}
+    .dot{width:8px;height:8px;border-radius:50%;background:#4dff8b;box-shadow:0 0 12px #4dff8b;animation:blink 1s steps(2) infinite}
+    .signal{margin-left:auto}.content{padding:clamp(28px,6vw,54px)}
+    .warning{margin:0 0 30px;color:#4dff8b;font:800 clamp(18px,4vw,34px)/1.2 monospace;text-shadow:0 0 20px rgba(77,255,139,.45)}
+    #logs{min-height:132px}.log{margin:0 0 12px;color:rgba(183,255,209,.75);font:600 clamp(10px,2.2vw,13px)/1.5 monospace;letter-spacing:.05em;animation:slide .25s ease}.log span{color:rgba(77,255,139,.34);margin-right:12px}
+    .cursor{display:inline-block;width:8px;height:15px;background:#4dff8b;animation:blink .7s steps(2) infinite}
+    .track{height:4px;margin-top:28px;background:rgba(77,255,139,.12);overflow:hidden}.bar{height:100%;background:#4dff8b;box-shadow:0 0 14px #4dff8b;animation:load 2.3s ease forwards}
+    .note{margin:12px 0 0;color:rgba(183,255,209,.35);font:600 9px monospace;letter-spacing:.16em;text-transform:uppercase}
+
+    .countdown{text-align:center}.countdown p{color:rgba(190,255,213,.55);font:700 11px monospace;letter-spacing:.28em}
+    #number{margin:18px 0;color:#4dff8b;font:800 clamp(120px,30vw,230px)/.9 Arial;text-shadow:0 0 18px rgba(77,255,139,.55),0 0 80px rgba(77,255,139,.25);animation:pop .82s ease}
+
+    .reveal{position:relative;width:min(620px,100%);text-align:center;animation:reveal 1s ease}
+    .heart{position:relative;color:#ff315c;font-size:clamp(150px,34vw,260px);line-height:.75;filter:drop-shadow(0 10px 18px rgba(255,0,69,.32));animation:beat 1.2s ease-in-out infinite}
+    .eyebrow{margin:34px 0 12px;color:#ff9eae;font-size:10px;font-weight:800;letter-spacing:.38em}
+    h1{margin:0;color:#fff6ed;font:500 clamp(42px,9vw,76px)/.98 Georgia,serif;letter-spacing:-.055em}
+    .message{margin:22px auto 0;color:rgba(255,232,228,.64);font:italic clamp(15px,3vw,19px) Georgia,serif}
+    button{margin-top:34px;border:1px solid rgba(255,146,166,.3);border-radius:999px;padding:12px 18px;color:#ffd5dc;background:rgba(255,255,255,.04);cursor:pointer;font-weight:700}button:hover{background:rgba(255,81,113,.12)}
+
+    @keyframes appear{from{opacity:0;transform:translateY(12px) scale(.98)}}
+    @keyframes slide{from{opacity:0;transform:translateX(-8px)}}
+    @keyframes blink{50%{opacity:.12}}@keyframes load{from{width:2%}to{width:100%}}
+    @keyframes pop{from{opacity:0;transform:scale(1.4)}to{opacity:1;transform:scale(1)}}
+    @keyframes reveal{from{opacity:0;transform:scale(.9);filter:blur(8px)}}
+    @keyframes beat{0%,100%{transform:scale(1)}12%{transform:scale(1.08)}25%{transform:scale(1)}38%{transform:scale(1.05)}52%{transform:scale(1)}}
+    @media(max-width:520px){main{padding:16px}.content{min-height:330px}}
+  </style>
+</head>
+<body>
+  <main id="page" class="green-bg" aria-live="polite">
+    <section id="scan" class="terminal">
+      <div class="topbar"><span class="dot"></span><span>HEART SYSTEM // LIVE</span><span class="signal">•••</span></div>
+      <div class="content">
+        <p class="warning">⚠ LOVE SIGNAL DETECTED</p>
+        <div id="logs"></div><span class="cursor"></span>
+        <div class="track"><div class="bar"></div></div>
+        <p class="note">Harmless surprise mode</p>
+      </div>
+    </section>
+
+    <section id="countdown" class="countdown hidden">
+      <p>SURPRISE UNLOCKING IN</p><div id="number">3</div><p>HOLD ON…</p>
+    </section>
+
+    <section id="reveal" class="reveal hidden">
+      <div class="heart" role="img" aria-label="Glowing red heart">♥</div>
+      <p class="eyebrow">FOR YOU</p>
+      <h1>A little heart,<br>just for you.</h1>
+      <p class="message">You make the world a little more beautiful.</p>
+      <button onclick="startSurprise()">Replay surprise ↻</button>
+    </section>
+  </main>
+
+  <script>
+    const messages=["INITIALIZING HEART.EXE...","CHECKING EMOTIONAL FIREWALL...","BYPASSING SADNESS PROTOCOL...","DOWNLOADING A LITTLE SURPRISE..."];
+    const timers=[];
+    function later(fn,ms){const id=setTimeout(fn,ms);timers.push(id)}
+    function show(id){document.getElementById(id).classList.remove("hidden")}
+    function hide(id){document.getElementById(id).classList.add("hidden")}
+    function startSurprise(){
+      timers.forEach(clearTimeout);timers.length=0;
+      const page=document.getElementById("page"),logs=document.getElementById("logs");
+      page.className="green-bg";logs.innerHTML="";show("scan");hide("countdown");hide("reveal");
+      messages.forEach((text,index)=>later(()=>{logs.innerHTML+=`<p class="log"><span>${String(index+1).padStart(2,"0")}</span>${text}</p>`},index*520));
+      later(()=>{hide("scan");show("countdown");let count=3;const number=document.getElementById("number");number.textContent=count;
+        const interval=setInterval(()=>{count--;number.style.animation="none";void number.offsetWidth;number.style.animation="pop .82s ease";number.textContent=count===0?"♥":count;if(count===0){clearInterval(interval);later(()=>{hide("countdown");show("reveal");page.className="heart-bg"},450)}},900);
+      },2400);
+    }
+    startSurprise();
+  </script>
+</body>
+</html>
